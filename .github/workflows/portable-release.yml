@@ -1,0 +1,120 @@
+name: 打包便携版并发布 Release
+
+on:
+  push:
+    tags:
+      - 'v*'          # 推送 v1.1.0 这类 tag 时触发
+  workflow_dispatch:  # 手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  portable-release:
+    name: 构建便携版 (Windows + Linux)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出源码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 完整历史，用于更新日志
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装依赖并打包 app.asar
+        run: |
+          cd electron
+          npm install --ignore-scripts
+          cd ..
+          npx --yes @electron/asar pack electron app.asar
+          ls -lh app.asar
+
+      - name: 下载 Electron 运行时 (Windows)
+        run: |
+          VER="32.0.0"
+          curl -fsSL "https://github.com/electron/electron/releases/download/v${VER}/electron-v${VER}-win32-x64.zip" -o electron-win.zip
+          unzip -q electron-win.zip -d electron-win
+          echo "downloaded Windows runtime: $(du -sh electron-win | cut -f1)"
+
+      - name: 下载 Electron 运行时 (Linux)
+        run: |
+          VER="32.0.0"
+          curl -fsSL "https://github.com/electron/electron/releases/download/v${VER}/electron-v${VER}-linux-x64.zip" -o electron-linux.zip
+          unzip -q electron-linux.zip -d electron-linux
+          echo "downloaded Linux runtime: $(du -sh electron-linux | cut -f1)"
+
+      - name: 组装 Windows 便携版
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          WIN="汤姆EXCEL万能模块-${VER}-便携版-win-x64"
+          mkdir -p "$WIN"
+          cp -r electron-win/. "$WIN/"
+          mv "$WIN/electron.exe" "$WIN/汤姆EXCEL万能模块.exe"
+          mkdir -p "$WIN/resources"
+          cp app.asar "$WIN/resources/app.asar"
+          cp electron/package.json "$WIN/resources/app.asar.unpacked-package.json" 2>/dev/null || true
+          printf '@echo off\r\nchcp 65001 >nul\r\ncd /d "%%~dp0"\r\nset "ELECTRON_RUN_AS_NODE="\r\nset "NODE_OPTIONS="\r\necho 正在启动 汤姆EXCEL万能模块 %s ...\r\nstart "" "%%~dp0汤姆EXCEL万能模块.exe" %%*\r\n' "$VER" > "$WIN/启动应用.bat"
+          printf '汤姆EXCEL万能模块 %s 便携版\n\n双击「启动应用.bat」运行。\n已含 6304 个 Office 图标与应用全部代码。\n' "$VER" > "$WIN/使用说明.txt"
+          zip -qr "$WIN.zip" "$WIN"
+          echo "WIN_ASSET=$WIN.zip" >> $GITHUB_ENV
+          ls -lh "$WIN.zip"
+
+      - name: 组装 Linux 便携版
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          LIN="tom-excel-module-${VER}-portable-linux-x64"
+          mkdir -p "$LIN"
+          cp -r electron-linux/. "$LIN/"
+          mv "$LIN/electron" "$LIN/tom-excel-module"
+          mkdir -p "$LIN/resources"
+          cp app.asar "$LIN/resources/app.asar"
+          printf '#!/bin/sh\ncd "$(dirname "$0")"\nunset ELECTRON_RUN_AS_NODE\nunset NODE_OPTIONS\nexec ./tom-excel-module "$@"\n' > "$LIN/start.sh"
+          chmod +x "$LIN/start.sh" "$LIN/tom-excel-module"
+          zip -qr "$LIN.zip" "$LIN"
+          echo "LIN_ASSET=$LIN.zip" >> $GITHUB_ENV
+          ls -lh "$LIN.zip"
+
+      - name: 生成更新日志
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          PREV=$(git describe --tags --abbrev=0 "${VER}^" 2>/dev/null || echo "")
+          {
+            echo "## 汤姆EXCEL万能模块 $VER · 便携版"
+            echo ""
+            echo "完整便携版：内含 Electron 运行时、应用代码与 6304 个 Office 图标，解压即运行。"
+            echo ""
+            echo "### 更新内容"
+            if [ -n "$PREV" ]; then
+              echo "自 \`$PREV\` 以来的变更："
+              echo ""
+              git log --pretty=format:'- %s (%h)' "$PREV..$VER"
+            else
+              echo "- 首个便携版发布"
+              echo "- 基于 jr-ribbon-xml-editor $VER，全面改名并开源"
+              echo "- 含 CodeMirror 源码编辑器与 MCP Server（23 个工具）"
+            fi
+            echo ""
+            echo ""
+            echo "### 下载"
+            echo "- **Windows**：\`汤姆EXCEL万能模块-${VER}-便携版-win-x64.zip\` — 解压后双击「启动应用.bat」"
+            echo "- **Linux**：\`tom-excel-module-${VER}-portable-linux-x64.zip\` — 解压后运行 \`./start.sh\`"
+            echo ""
+            echo "> 图标源自 Microsoft Office，权利归 Microsoft；仅限技术研究，商用请自行获取授权。"
+          } > CHANGELOG.md
+          cat CHANGELOG.md
+
+      - name: 发布 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 汤姆EXCEL万能模块 ${{ github.ref_name }} · 便携版
+          body_path: CHANGELOG.md
+          generate_release_notes: true
+          files: |
+            ${{ env.WIN_ASSET }}
+            ${{ env.LIN_ASSET }}
+          draft: false
+          prerelease: false

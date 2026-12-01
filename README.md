@@ -106,3 +106,11 @@ copy build/app.asar build/汤姆EXCEL万能模块/resources/app.asar
 5. 创建 GitHub Release 并上传压缩包
 
 > Release 压缩包只含应用代码（app.asar）。因体积与版权原因，Electron 运行时与 Office 图标未包含，需按 README 自行准备——这与「来源与授权说明」一致。
+
+
+### 便携版 Release 工作流（推荐）
+
+`.github/workflows/portable-release.yml`：推送 `v*` tag 或手动触发时，自动下载 Electron 运行时、打包完整便携版（Win + Linux，含运行时、应用代码与 6304 个图标）、生成更新日志并发布 Release。
+
+- Windows：`汤姆EXCEL万能模块-{版本}-便携版-win-x64.zip`，解压双击「启动应用.bat」
+- Linux：`tom-excel-module-{版本}-portable-linux-x64.zip`，解压运行 `./start.sh`

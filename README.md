@@ -2,9 +2,9 @@
 
 一个用于设计 Office Ribbon 功能区（customUI.xml）的桌面应用，可为 Excel / Word / WPS 工作簿设计工具栏、绑定 VBA / JSA 宏，并支持 AI 辅助设计与加载项安装包制作。
 
-本项目是一个 **fork / 衍生作品**，基于 `jerry-office/jr-ribbon-xml-editor` v1.0.9 改名而来，遵循原项目的 Apache-2.0 协议。详见 [NOTICE](NOTICE) 与 [来源与授权说明](#来源与授权说明)。
+本项目是一个 **fork / 衍生作品**，基于 `jerry-office/jr-ribbon-xml-editor` v1.1.0 改名而来，遵循原项目的 Apache-2.0 协议。详见 [NOTICE](NOTICE) 与 [来源与授权说明](#来源与授权说明)。
 
-> ⚠️ **合规提示**：本仓库保留了原项目 Apache-2.0 许可声明与原作者归属。图标资源（ICO 目录）中的 Office 图标源自 Microsoft Office 的 imageMso 资源，其权利归 Microsoft 所有；如用于商业分发，请自行评估并获取相应授权。
+> ⚠️ **合规提示**：本仓库保留了原项目 Apache-2.0 许可声明与原作者归属。`electron/ICO/` 中的 Office imageMso 图标源自 Microsoft Office，权利归 Microsoft 所有；应项目要求已随仓库提供，**仅限技术研究与兼容用途，商业分发前请自行获取相应授权**。
 
 ---
 
@@ -17,6 +17,10 @@
 - **AI 辅助设计**：OpenAI 兼容接口（默认 DeepSeek），Agent 模式多轮 function calling（10 个工具）自动规划 Ribbon；支持流式输出、缺失宏绑定修复
 - **安装包制作**：生成 Windows EXE（IExpress）/ VBS 安装脚本，以及面向国产 Linux（统信/麒麟 + WPS）的 DEB 包
 - **VBA 访问授权**：检测到 `AccessVBOM` 未启用时，弹出确认并通过注册表自动开启 Office 的 VBA 工程对象模型访问
+- **CodeMirror 源码编辑器**（1.1.0 新增）：XML / VBA / JSA 源码的语法高亮、自动补全、查找替换、AI Diff 审核；支持把宏模块导出为源码 zip
+- **MCP Server**（1.1.0 新增）：`mcp-entry.cjs` 作为独立 stdio server，暴露 23 个工具（读取设计状态、编辑 XML、撤销、增删改控件、校验、图标搜索等），可一键配置到 16 种 AI 客户端（WorkBuddy、Cursor、Claude Code、Codex 等）
+- **AI 会话历史**（1.1.0 新增）：保存/读取/删除对话记录
+- **主题切换**：跟随系统或手动 light/dark
 
 ---
 
@@ -24,10 +28,11 @@
 
 | 路径 | 说明 |
 |---|---|
-| `electron/dist/main/main.cjs` | 主进程完整实现（esbuild bundle，保留函数名与源码注释，约 1.3 万行）。包含 openxml-package、vba-inspector、vba-callback-runtime、installer-windows 等全部业务模块 |
-| `electron/dist/main/preload.cjs` | Electron contextBridge 桥接层（暴露 `window.tomExcel`，27 个方法） |
+| `electron/dist/main/main.cjs` | 主进程完整实现（esbuild bundle，约 2.5 万行）。含 openxml-package、vba-inspector、vba-callback-runtime、installer-windows、source-ipc、mcp-bridge 等全部业务模块 |
+| `electron/dist/main/preload.cjs` | contextBridge 桥接层（暴露 `window.tomExcel`，含 `mcp` 子对象共 40+ 方法） |
+| `electron/dist/main/mcp-entry.cjs` | 独立 MCP stdio server 入口（23 个工具，供外部 AI 客户端直连设计器） |
 | `electron/dist/renderer/` | 渲染进程（React 19 生产构建，**minified**，功能 1:1 但原始 TSX 源码不可逆） |
-| `electron/ICO/` | 内置 Office imageMso 图标（6304 个 PNG）——**因版权未随本仓库分发**，运行前需自行准备，见下方说明 |
+| `electron/ICO/` | 内置 Office imageMso 图标（6304 个 PNG，Excel / Word 两套）——**本次已随仓库提供**，版权见上方提示 |
 | `simple-version/` | 另附的零依赖 Web 重写版（干净模块化 ES modules 源码，功能为核心子集，可直接打开 HTML 运行） |
 | `rebrand.py` | 改名脚本：把原项目的品牌字符串（含 Unicode 转义）系统性替换为本项目品牌 |
 
@@ -50,7 +55,7 @@ npm install -D electron-builder
 npx electron-builder --win   # 或 --linux
 ```
 
-> 注：依赖需通过 `npm install` 安装。图标资源（`electron/ICO/`、`simple-version/icons/`）因源自 Microsoft Office、**版权原因未随仓库分发**，应用在没有图标时仍可启动，但图标选择器会显示占位符。若需完整图标体验，请从本机安装的 Office/WPS 中获取对应 imageMso 图标，或自行准备同名 PNG 放入该目录（图标文件命名格式：`{数字前缀}_{imageMso名}_32.png`）。
+> 注：`electron/node_modules` 未入库，需 `npm install`。`electron/ICO/` 的 6304 个图标已随仓库提供（应项目要求）；`simple-version/icons/` 未入库，Web 版可复用 electron/ICO 的图标。
 
 ---
 

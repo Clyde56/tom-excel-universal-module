@@ -66,7 +66,7 @@ try {
   console.log(e.stack.split('\n').slice(0, 4).join('\n'));
 }
 console.log('  IPC handlers registered:', Object.keys(ipcHandlers).length);
-const expected = ['ai:get-settings','ai:plan-ribbon-stream','workbook:inspect','workbook:save-copy-to-path','icon:list-mso','workbook:create-installer-package','vba-access:respond'];
+const expected = ['ai:get-settings','ai:plan-ribbon-stream','workbook:inspect','workbook:save-copy-to-path','icon:list-mso','workbook:create-installer-package','vba-access:respond','mcp:status','mcp:overview','mcp:configure','mcp:launch','source:read','source:export','ai:history-list'];
 for (const ch of expected) {
   if (ipcHandlers[ch]) console.log('  PASS handler:', ch);
   else { failed = true; console.log('  FAIL missing handler:', ch); }

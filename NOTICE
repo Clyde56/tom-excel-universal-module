@@ -2,7 +2,7 @@
 Copyright 2026 Tom Excel Module contributors
 
 This product includes software developed by jerry-office
-(jr-ribbon-xml-editor, version 1.0.9), licensed under the Apache License,
+(jr-ribbon-xml-editor, version 1.1.0), licensed under the Apache License,
 Version 2.0. The original work's copyright and attribution are retained.
 
     Original project: jr-ribbon-xml-editor
@@ -14,9 +14,13 @@ Modifications made in this fork:
     "杰瑞Ribbon设计器 / JR Ribbon" to "汤姆EXCEL万能模块 / TOM EXCEL".
   - Replaced branding identifiers in source (window bridge object,
     VBA callback module name, storage keys, installer package names,
-    failure markers, environment variables).
+    failure markers, environment variables, MCP server key, and
+    AI-client configuration names).
   - Removed the original author's personal website and donation QR code
     from the user interface; replaced with neutral open-source notices.
+  - Added CodeMirror source editor and MCP server support (from v1.1.0).
+  - Included the Office imageMso icon resources in electron/ICO/ at the
+    request of the repository owner.
   - Added open-source repository structure (README, LICENSE, NOTICE,
     .gitignore) and an alternative zero-dependency Web implementation.
 
@@ -26,6 +30,8 @@ Third-party components bundled with the original application:
   - iconv-lite    (MIT License)
   - fast-xml-parser (MIT License)
   - React / ReactDOM (MIT License)
+  - CodeMirror 6 / Lezer (MIT License)
+  - @modelcontextprotocol/sdk (MIT License)
   - Electron      (MIT License)
 
 The ICO directory contains Office imageMso icon resources derived from

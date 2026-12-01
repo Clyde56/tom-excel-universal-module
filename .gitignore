@@ -3,9 +3,10 @@
 **/npm-debug.log*
 **/yarn-error.log*
 
-# Bundled Microsoft Office icon resources (copyright, not redistributed here)
-**/ICO/
+# simple-version Web 版图标未入库（复用 electron/ICO）
 **/icons/
+
+# electron/ICO/ 已按用户要求纳入仓库（Office imageMso 图标，版权见 NOTICE）
 
 # Build outputs
 electron/dist-electron/

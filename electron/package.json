@@ -1,8 +1,8 @@
 {
   "name": "tom-excel-universal-module",
   "displayName": "汤姆EXCEL万能模块",
-  "version": "1.0.9",
-  "description": "A desktop Ribbon XML designer for Excel .xlsm and .xlam macro files (open-source fork).",
+  "version": "1.1.0",
+  "description": "A desktop Ribbon XML designer (CodeMirror source editor + MCP server) - open-source fork.",
   "author": "Tom Excel Module contributors (fork of jerry-office/jr-ribbon-xml-editor)",
   "license": "Apache-2.0",
   "private": true,
@@ -12,7 +12,8 @@
     "start": "electron .",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win",
-    "dist:linux": "electron-builder --linux"
+    "dist:linux": "electron-builder --linux",
+    "mcp": "node dist/main/mcp-entry.cjs"
   },
   "build": {
     "appId": "com.tomexcel.module",
@@ -39,11 +40,28 @@
     "electron-builder": "^24.13.0"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-xml": "^6.1.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/merge": "^6.13.0",
+    "@codemirror/search": "^6.7.2",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.15",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/javascript": "^1.5.7",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "adm-zip": "^0.5.17",
     "cfb": "^1.2.2",
+    "codemirror": "^6.0.2",
     "fast-xml-parser": "^5.8.0",
     "iconv-lite": "^0.7.2",
+    "jsonc-parser": "^3.3.1",
     "react": "^19.2.6",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "smol-toml": "^1.9.1",
+    "yaml": "^2.9.1"
   }
 }

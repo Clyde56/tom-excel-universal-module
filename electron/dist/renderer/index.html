@@ -4,19 +4,48 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>汤姆EXCEL万能模块</title>
-    <script type="module" crossorigin src="./assets/index-B5DZ-YNN.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D239V13M.css">
+    <style>
+      .boot-screen {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #fff;
+        color: #202020;
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      }
+      .boot-card {
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+        width: min(280px, calc(100vw - 48px));
+        text-align: center;
+      }
+      .boot-card strong { font-size: 20px; line-height: 1.4; }
+      .boot-card span { color: #666; font-size: 12px; line-height: 1.5; }
+      .boot-progress {
+        width: 100%;
+        height: 6px;
+        margin-top: 6px;
+        border-radius: 999px;
+        background: repeating-linear-gradient(115deg, #333 0 3px, #ebebeb 3px 9px);
+        background-size: 20px 100%;
+        animation: boot-stripes 1s linear infinite;
+      }
+      @keyframes boot-stripes { to { background-position-x: 20px; } }
+      @media (prefers-reduced-motion: reduce) { .boot-progress { animation: none; } }
+    </style>
+    <script type="module" crossorigin src="./assets/index-4LAzGpq4.js"></script>
   </head>
   <body>
     <div id="root">
-      <div class="boot-screen">
+      <div class="boot-screen" role="status" aria-busy="true">
         <div class="boot-card">
-          <div class="boot-spinner"></div>
           <strong>汤姆EXCEL万能模块</strong>
           <span>正在加载设计器...</span>
+          <div class="boot-progress" role="progressbar" aria-label="正在加载设计器"></div>
         </div>
       </div>
     </div>
-
   </body>
 </html>
